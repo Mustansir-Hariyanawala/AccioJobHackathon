@@ -16,7 +16,8 @@ logging.getLogger("httpx").setLevel(logging.WARNING)   # its INFO lines include 
 
 app = FastAPI(title="Dellivery NDR agent")
 app.state.agent = AgentService(BackendClient(), TmsReader())
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://localhost:3000"],
+allowed_origins = [o.strip().rstrip("/") for o in settings.cors_allowed_origins.split(",") if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=allowed_origins,
                    allow_methods=["*"], allow_headers=["*"])
 app.include_router(health.router)
 app.include_router(chat.chat_router)
