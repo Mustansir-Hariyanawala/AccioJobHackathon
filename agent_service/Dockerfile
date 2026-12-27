@@ -1,9 +1,19 @@
-FROM python:3.12-slim
-WORKDIR /srv
-ENV TZ=Asia/Kolkata PYTHONUNBUFFERED=1
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY app ./app
-USER nobody
-# One worker: conversation state is in memory.
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]
+# Build stage
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /build
+COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
+COPY src ./src
+# Tests need a live PostgreSQL, so run them before pushing, not in the image build.
+RUN mvn -B -q clean package -DskipTests
+
+# Run stage
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=build /build/target/backend-0.0.1-SNAPSHOT.jar app.jar
+ENV TZ=Asia/Kolkata \
+    SPRING_PROFILES_ACTIVE=prod
+USER 10001
+EXPOSE 8080
+# Flags are here, not in JAVA_TOOL_OPTIONS, so a Render env var cannot overwrite them.
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70", "-Duser.timezone=Asia/Kolkata", "-jar", "app.jar"]
