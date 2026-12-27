@@ -2,11 +2,11 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 
-COPY pom.xml .
-RUN mvn -B -q dependency:go-offline
+COPY pom.xml maven-settings.xml ./
+RUN mvn -s maven-settings.xml -B -q dependency:go-offline
 
 COPY src ./src
-RUN mvn -B -DskipTests package
+RUN mvn -s maven-settings.xml -B -DskipTests package
 
 # Runtime stage (Debian-based JRE for reliable tzdata / Asia/Kolkata support)
 FROM eclipse-temurin:21-jre
