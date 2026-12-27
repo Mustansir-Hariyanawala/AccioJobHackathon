@@ -13,7 +13,7 @@ public class CorsConfig implements WebMvcConfigurer {
     private final String[] allowedOrigins;
 
     public CorsConfig(
-            @Value("${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173}")
+            @Value("${app.cors.allowed-origins}")
             String allowedOriginsCsv
     ) {
         this.allowedOrigins = Arrays.stream(allowedOriginsCsv.split(","))
