@@ -33,4 +33,12 @@ public interface WritebackRepository
     Optional<WritebackOperation> findByIdWithShipment(
             @Param("id") UUID id
     );
+
+    @Query("""
+        select w from WritebackOperation w
+        join fetch w.shipment s
+        left join fetch s.brand
+        order by w.updatedAt desc
+        """)
+    List<WritebackOperation> findAllWithShipmentOrderByUpdatedAtDesc();
 }
